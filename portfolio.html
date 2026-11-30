@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portfolio – Aurore Skowronski</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="nav"><div class="container">
+  
+  <ul>
+    <li><a class="link" href="index.html">Accueil</a></li>
+    <li><a class="link" href="apropos.html">À propos</a></li>
+    <li><a class="link active" href="portfolio.html">Portfolio</a></li>
+  </ul>
+  <div class="nav-right">
+    <button class="icon-btn burger" aria-label="Menu">☰</button>
+  </div>
+</div></header>
+
+<main>
+<section><div class="container">
+  <p class="eyebrow">Portfolio</p>
+  <h2>Mes projets</h2>
+  <p class="lead" style="margin-bottom:40px">Une sélection de mes projets publics sur GitHub.</p>
+  <div class="grid grid-3">
+    <article class="card project" data-icon="🗳️" data-url="https://github.com/auroreskowronski-rgb/compose-ton-vote" data-details="Application web en JavaScript pour composer et organiser un vote.">
+      <div class="thumb">🗳️</div>
+      <div class="body"><h3>compose-ton-vote</h3><div class="tags"><span class="tag">JavaScript</span></div>
+      <p>Une application pour composer son vote simplement.</p>
+      <button class="btn btn-outline btn-sm" data-project>En savoir plus</button></div>
+    </article>
+    <article class="card project" data-icon="❓" data-url="https://github.com/auroreskowronski-rgb/quizify" data-details="Quiz à thèmes avec une interface graphique réalisée avec tkinter.">
+      <div class="thumb">❓</div>
+      <div class="body"><h3>quizify</h3><div class="tags"><span class="tag">Python</span><span class="tag">tkinter</span></div>
+      <p>Un quiz à thèmes avec interface graphique.</p>
+      <button class="btn btn-outline btn-sm" data-project>En savoir plus</button></div>
+    </article>
+    <article class="card project" data-icon="🎮" data-url="https://github.com/auroreskowronski-rgb/breakout-pygame" data-details="Jeu de casse-briques développé avec pygame, avec 3 niveaux.">
+      <div class="thumb">🎮</div>
+      <div class="body"><h3>breakout-pygame</h3><div class="tags"><span class="tag">Python</span><span class="tag">pygame</span></div>
+      <p>Un casse-briques en 3 niveaux.</p>
+      <button class="btn btn-outline btn-sm" data-project>En savoir plus</button></div>
+    </article>
+    <article class="card project" data-icon="⚙️" data-url="https://github.com/auroreskowronski-rgb/automatisation-environnement" data-details="Scripts Bash qui automatisent la mise en place d'un environnement de développement sur Debian.">
+      <div class="thumb">⚙️</div>
+      <div class="body"><h3>automatisation-environnement</h3><div class="tags"><span class="tag">Bash</span><span class="tag">Debian</span></div>
+      <p>Scripts d'automatisation d'un environnement de dev.</p>
+      <button class="btn btn-outline btn-sm" data-project>En savoir plus</button></div>
+    </article>
+    <article class="card project" data-icon="💻" data-url="https://github.com/auroreskowronski-rgb/Bash" data-details="Exercices Bash réalisés pendant la formation ETNA.">
+      <div class="thumb">💻</div>
+      <div class="body"><h3>Bash</h3><div class="tags"><span class="tag">Bash</span><span class="tag">ETNA</span></div>
+      <p>Mes exercices Bash de la formation.</p>
+      <button class="btn btn-outline btn-sm" data-project>En savoir plus</button></div>
+    </article>
+    <article class="card project" data-icon="🐍" data-url="https://github.com/auroreskowronski-rgb/Python" data-details="Exercices Python réalisés pendant la formation ETNA.">
+      <div class="thumb">🐍</div>
+      <div class="body"><h3>Python</h3><div class="tags"><span class="tag">Python</span><span class="tag">ETNA</span></div>
+      <p>Mes exercices Python de la formation.</p>
+      <button class="btn btn-outline btn-sm" data-project>En savoir plus</button></div>
+    </article>
+  </div>
+</div></section>
+
+<section class="alt"><div class="container">
+  <p class="eyebrow">Galerie</p>
+  <h2>En images</h2>
+  <div class="carousel" style="margin-top:32px">
+    <div class="track">
+      <div class="slide"><span class="big">❓</span><h3>Quizify</h3><p>Capture d'écran à ajouter</p></div>
+      <div class="slide"><span class="big">🎮</span><h3>Breakout</h3><p>Capture d'écran à ajouter</p></div>
+      <div class="slide"><span class="big">🗳️</span><h3>Compose ton vote</h3><p>Capture d'écran à ajouter</p></div>
+    </div>
+    <button class="car-btn prev" aria-label="Précédent">‹</button>
+    <button class="car-btn next" aria-label="Suivant">›</button>
+  </div>
+  <div class="dots"><button class="dot on" aria-label="Image 1"></button><button class="dot" aria-label="Image 2"></button><button class="dot" aria-label="Image 3"></button></div>
+</div></section>
+
+</main>
+
+<div class="overlay"><div class="modal" role="dialog" aria-modal="true">
+  <button class="icon-btn close" aria-label="Fermer">✕</button>
+  <div class="thumb"></div>
+  <div class="body"><h3></h3><div class="tags" style="margin-bottom:12px"></div><p class="details muted"></p>
+  <a class="btn btn-primary" style="margin-top:20px" href="#" target="_blank" rel="noopener">Voir sur GitHub</a></div>
+</div></div>
+
+<footer><div class="container">
+  <p class="social"><a href="https://github.com/auroreskowronski-rgb" target="_blank" rel="noopener">GitHub</a><a href="https://www.linkedin.com/in/aurore-skowronski-388665415/" target="_blank" rel="noopener">LinkedIn</a></p>
+  © 2026 Aurore Skowronski · PathCraft</div></footer>
+<script src="script.js"></script>
+</body>
+</html>

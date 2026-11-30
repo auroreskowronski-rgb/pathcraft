@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accueil – Aurore Skowronski</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="nav"><div class="container">
+  
+  <ul>
+    <li><a class="link active" href="index.html">Accueil</a></li>
+    <li><a class="link" href="apropos.html">À propos</a></li>
+    <li><a class="link" href="portfolio.html">Portfolio</a></li>
+  </ul>
+  <div class="nav-right">
+    
+    <button class="icon-btn burger" aria-label="Menu">☰</button>
+  </div>
+</div></header>
+
+<main>
+<section class="hero"><div class="container">
+  <p class="eyebrow">Portfolio</p>
+  <h1>Aurore<br><em>Skowronski</em></h1>
+  <p class="lead">Étudiante en administration systèmes et réseaux. Je construis mon chemin, projet après projet, avec curiosité et rigueur.</p>
+  <div class="cta">
+    <a class="btn btn-primary" href="portfolio.html">Voir mes projets</a>
+    <a class="btn btn-outline" href="#contact">Me contacter</a>
+  </div>
+</div></section>
+
+<section class="alt"><div class="container">
+  <div class="grid grid-2">
+    <a class="card" href="apropos.html">
+      <div class="preview-icon">👩‍💻</div>
+      <h3>À propos</h3>
+      <p class="muted">Mon parcours, mes compétences et ce qui me motive.</p>
+      <span class="arrow">Découvrir →</span>
+    </a>
+    <a class="card" href="portfolio.html">
+      <div class="preview-icon">🗂️</div>
+      <h3>Portfolio</h3>
+      <p class="muted">Mes projets en Bash, Python et scripts d'automatisation.</p>
+      <span class="arrow">Voir les projets →</span>
+    </a>
+  </div>
+</div></section>
+
+<section id="contact"><div class="container">
+  <p class="eyebrow">Contact</p>
+  <h2>Travaillons ensemble</h2>
+  <p class="lead" style="margin-bottom:32px">Une question, une idée ? Écrivez-moi.</p>
+  <form>
+    <label>Nom<input type="text" placeholder="Votre nom" required></label>
+    <label>Email<input type="email" placeholder="vous@exemple.fr" required></label>
+    <label>Message<textarea placeholder="Votre message…" required></textarea></label>
+    <button class="btn btn-primary" type="submit">Envoyer</button>
+  </form>
+  <p class="confirm" style="margin-top:16px">✅ Merci ! Votre message a bien été envoyé.</p>
+</div></section>
+</main>
+
+<footer><div class="container">
+  <p class="social"><a href="https://github.com/auroreskowronski-rgb" target="_blank" rel="noopener">GitHub</a><a href="https://www.linkedin.com/in/aurore-skowronski-388665415/" target="_blank" rel="noopener">LinkedIn</a></p>
+  © 2026 Aurore Skowronski · PathCraft</div></footer>
+<script src="script.js"></script>
+</body>
+</html>
