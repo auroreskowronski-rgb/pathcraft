@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Portfolio – Aurore Skowronski</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -27,41 +27,388 @@
   <h2>Mes projets</h2>
   <p class="lead" style="margin-bottom:40px">Une sélection de mes projets publics sur GitHub.</p>
   <div class="grid grid-3">
-    <article class="card project" data-icon="🗳️" data-url="https://github.com/auroreskowronski-rgb/compose-ton-vote" data-details="Application web en JavaScript pour composer et organiser un vote.">
-      <div class="thumb">🗳️</div>
+    <article class="card project" data-img="ressource/screen/Compose%20ton%20vote/2026-11-30_15-52.png" data-url="https://github.com/auroreskowronski-rgb/compose-ton-vote" data-details="Application web en JavaScript pour composer et organiser un vote.">
+      <div class="thumb"><img src="ressource/screen/Compose%20ton%20vote/2026-11-30_15-52.png" alt="Capture d'écran de compose-ton-vote"></div>
       <div class="body"><h3>compose-ton-vote</h3><div class="tags"><span class="tag">JavaScript</span></div>
       <p>Une application pour composer son vote simplement.</p>
       <button class="btn btn-outline btn-sm" data-project>En savoir plus</button></div>
+    <template class="readme"><p>Conteneurisation d'une application de vote multi-services, orchestrée avec Docker Compose.</p>
+<blockquote>
+<p><strong>Exercice du module FDI-DOKR (ETNA)</strong>. L'énoncé complet est disponible dans ce dépôt : <a target="_blank" rel="noopener" href="https://github.com/auroreskowronski-rgb/compose-ton-vote/blob/HEAD/SUJET.html"><code>SUJET.html</code></a> / <a target="_blank" rel="noopener" href="https://github.com/auroreskowronski-rgb/compose-ton-vote/blob/HEAD/SUJET.MD"><code>SUJET.MD</code></a>.
+Le code applicatif (<code>poll</code>, <code>result</code>, <code>worker</code>) est fourni par l'ETNA. Mon travail porte sur les <strong>Dockerfile</strong> et le <strong><code>docker-compose.yml</code></strong>.</p>
+</blockquote>
+<h4>Fonctionnement</h4>
+<ol>
+<li>L'utilisateur vote sur la page <strong>poll</strong> (Flask).</li>
+<li>Le vote est placé dans une file <strong>Redis</strong>.</li>
+<li>Le <strong>worker</strong> (Java) lit Redis et enregistre le vote dans <strong>PostgreSQL</strong>.</li>
+<li>La page <strong>result</strong> (Node.js / Socket.io) affiche les résultats en direct.</li>
+</ol>
+<pre><code>Navigateur ──:5000──▶ poll ──▶ redis ──▶ worker ──▶ db ◀── result ◀──:5001── Navigateur
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Service</th>
+<th>Technologie</th>
+<th>Rôle</th>
+<th>Port hôte → conteneur</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>poll</code></td>
+<td>Python / Flask (<code>python:3-alpine</code>)</td>
+<td>Page de vote</td>
+<td>5000 → 80</td>
+</tr>
+<tr>
+<td><code>redis</code></td>
+<td><code>redis:7</code></td>
+<td>File d'attente des votes</td>
+<td>6379</td>
+</tr>
+<tr>
+<td><code>worker</code></td>
+<td>Java / Maven, build multi-stage</td>
+<td>Transfère les votes de Redis vers la base</td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>db</code></td>
+<td><code>postgres:16</code></td>
+<td>Stockage des votes</td>
+<td>5432</td>
+</tr>
+<tr>
+<td><code>result</code></td>
+<td>Node.js (<code>node:23-slim</code>)</td>
+<td>Affichage des résultats</td>
+<td>5001 → 80</td>
+</tr>
+</tbody>
+</table>
+<h4>Réseaux et volume</h4>
+<table>
+<thead>
+<tr>
+<th>Réseau</th>
+<th>Services</th>
+<th>Rôle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>poll-network</code></td>
+<td>poll, redis</td>
+<td>poll n'accède qu'à Redis</td>
+</tr>
+<tr>
+<td><code>result-network</code></td>
+<td>result, db</td>
+<td>result n'accède qu'à la base</td>
+</tr>
+<tr>
+<td><code>worker-network</code></td>
+<td>worker, redis, db</td>
+<td>le worker relie Redis et la base</td>
+</tr>
+</tbody>
+</table>
+<p>Le volume <strong><code>db-data</code></strong> conserve les données PostgreSQL après l'arrêt des conteneurs. Le schéma (<code>schema.sql</code>) est appliqué automatiquement au premier démarrage via <code>/docker-entrypoint-initdb.d</code>.</p>
+<h4>Lancer le projet</h4>
+<p>Prérequis : Docker et Docker Compose.</p>
+<pre><code class="language-bash">git clone https://github.com/auroreskowronski-rgb/compose-ton-vote.git
+cd compose-ton-vote
+docker compose up --build -d
+</code></pre>
+<ul>
+<li>Voter : http://localhost:5000</li>
+<li>Résultats : http://localhost:5001</li>
+</ul>
+<pre><code class="language-bash">docker compose ps              # état des services
+docker compose logs -f worker  # suivre le traitement des votes
+docker compose down            # arrêter (les votes sont conservés)
+docker compose down -v         # arrêter et supprimer aussi les données
+</code></pre>
+<h4>Points techniques</h4>
+<ul>
+<li><strong>Worker en multi-stage</strong> : l'étape <code>builder</code> (<code>maven:3.9.9-eclipse-temurin-24-alpine</code>) compile le jar, l'image finale (<code>eclipse-temurin:24-jre-alpine</code>) ne contient que le JRE et <code>worker-jar-with-dependencies.jar</code>.</li>
+<li><strong>Cache de build</strong> : dépendances installées avant la copie du code (<code>requirements.txt</code>, <code>package.json</code>, <code>pom.xml</code>).</li>
+<li><strong><code>result/.dockerignore</code></strong> : <code>node_modules</code> est exclu du contexte de build.</li>
+<li><strong>Communication par nom de service</strong> : <code>REDIS_HOST=redis</code>, <code>POSTGRES_HOST=db</code> (DNS interne de Compose).</li>
+<li><strong>Contraintes de l'énoncé respectées</strong> : pas d'<code>ENTRYPOINT</code> dans les Dockerfile, pas de <code>links</code> dans le compose.</li>
+</ul>
+<h4>Structure</h4>
+<pre><code>.
+├── docker-compose.yml
+├── schema.sql
+├── poll/     (Dockerfile + app Flask)
+├── result/   (Dockerfile + .dockerignore + app Node.js)
+├── worker/   (Dockerfile multi-stage + projet Maven)
+├── SUJET.html / SUJET.MD
+└── README.md
+</code></pre>
+<h4>Auteure</h4>
+<p>Aurore Skowronski – étudiante à l'ETNA · <a target="_blank" rel="noopener" href="https://github.com/auroreskowronski-rgb">GitHub</a></p></template>
     </article>
-    <article class="card project" data-icon="❓" data-url="https://github.com/auroreskowronski-rgb/quizify" data-details="Quiz à thèmes avec une interface graphique réalisée avec tkinter.">
-      <div class="thumb">❓</div>
+    <article class="card project" data-img="ressource/screen/Quizify/2026-11-30_15-51.png" data-url="https://github.com/auroreskowronski-rgb/quizify" data-details="Quiz à thèmes avec une interface graphique réalisée avec tkinter.">
+      <div class="thumb"><img src="ressource/screen/Quizify/2026-11-30_15-51.png" alt="Capture d'écran de quizify"></div>
       <div class="body"><h3>quizify</h3><div class="tags"><span class="tag">Python</span><span class="tag">tkinter</span></div>
       <p>Un quiz à thèmes avec interface graphique.</p>
       <button class="btn btn-outline btn-sm" data-project>En savoir plus</button></div>
+    <template class="readme"><p>Quiz à thèmes avec <strong>interface graphique (tkinter)</strong>, développé en <strong>Python</strong>.</p>
+<h4>Fonctionnalités</h4>
+<ul>
+<li>Interface graphique tkinter : menu, choix du thème, questions, résultats</li>
+<li>4 thèmes (Pokémon, Dofus, Minecraft, World of Warcraft), 10 questions chacun</li>
+<li>Questions tirées aléatoirement depuis un fichier JSON</li>
+<li>Minuteur par question</li>
+<li>Profils joueurs et historique des scores (JSON)</li>
+<li>Tableau des scores (CSV)</li>
+</ul>
+<h4>Lancement</h4>
+<p>Python 3 avec tkinter (<code>sudo apt install python3-tk</code> sous Debian/Ubuntu) :</p>
+<pre><code class="language-bash">cd quiz_project
+python3 main.py
+</code></pre>
+<h4>Structure (imposée dans le cahier des charges)</h4>
+<pre><code>quiz_project/
+├── main.py          point d'entrée
+├── quizz.py         logique du quiz et écrans
+├── utilis.py        composants graphiques tkinter
+├── user.py          gestion des joueurs et scores
+├── bonus/
+│   ├── timer.py     minuteur
+│   └── scoreboard.csv
+└── data/
+    ├── questions.json
+    └── utilisateurs.json
+</code></pre>
+<h4>Ajouter des questions</h4>
+<p>Ajoute un objet dans <code>data/questions.json</code> avec les champs <code>id</code>, <code>theme</code>, <code>question</code>, <code>options</code>, <code>reponse</code> et <code>Commentaire</code>.</p></template>
     </article>
-    <article class="card project" data-icon="🎮" data-url="https://github.com/auroreskowronski-rgb/breakout-pygame" data-details="Jeu de casse-briques développé avec pygame, avec 3 niveaux.">
-      <div class="thumb">🎮</div>
+    <article class="card project" data-img="ressource/screen/Brick_breaker/2026-11-30_15-49.png" data-url="https://github.com/auroreskowronski-rgb/breakout-pygame" data-details="Jeu de casse-briques développé avec pygame, avec 3 niveaux.">
+      <div class="thumb"><img src="ressource/screen/Brick_breaker/2026-11-30_15-49.png" alt="Capture d'écran de breakout-pygame"></div>
       <div class="body"><h3>breakout-pygame</h3><div class="tags"><span class="tag">Python</span><span class="tag">pygame</span></div>
       <p>Un casse-briques en 3 niveaux.</p>
       <button class="btn btn-outline btn-sm" data-project>En savoir plus</button></div>
+    <template class="readme"><p>Jeu de casse-briques développé avec <strong>Python</strong> et <strong>pygame</strong> : une balle, une raquette, des briques à détruire, 3 niveaux, de la musique et des effets sonores.</p>
+<h4>Fonctionnalités</h4>
+<ul>
+<li>3 niveaux chargés depuis des fichiers CSV (<code>levels/</code>), faciles à modifier ou à étendre</li>
+<li>Code organisé en classes : <code>Game</code>, <code>Ball</code>, <code>Paddle</code>, <code>Brick</code></li>
+<li>Musique et son de destruction des briques</li>
+</ul>
+<h4>Installation et lancement</h4>
+<pre><code class="language-bash">pip install pygame
+python3 main.py
+</code></pre>
+<h4>Commandes</h4>
+<table>
+<thead>
+<tr>
+<th>Touche</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>← / →</td>
+<td>Déplacer la raquette</td>
+</tr>
+<tr>
+<td>Espace</td>
+<td>Lancer / relancer la balle</td>
+</tr>
+</tbody>
+</table>
+<h4>Structure</h4>
+<pre><code>main.py        point d'entrée
+game.py        boucle principale et niveaux
+ball.py        balle
+paddle.py      raquette
+brick.py       briques
+levels/        niveaux (CSV)
+sound/         musique et effets
+</code></pre>
+<h4>Crédits</h4>
+<p>Sprites : <em>Basic Breakout Asset Pack</em>.</p></template>
     </article>
-    <article class="card project" data-icon="⚙️" data-url="https://github.com/auroreskowronski-rgb/automatisation-environnement" data-details="Scripts Bash qui automatisent la mise en place d'un environnement de développement sur Debian.">
-      <div class="thumb">⚙️</div>
+    <article class="card project" data-img="ressource/screen/Automatisation_environnement/2026-11-30_15-48.png" data-url="https://github.com/auroreskowronski-rgb/automatisation-environnement" data-details="Scripts Bash qui automatisent la mise en place d'un environnement de développement sur Debian.">
+      <div class="thumb"><img src="ressource/screen/Automatisation_environnement/2026-11-30_15-48.png" alt="Capture d'écran de automatisation-environnement"></div>
       <div class="body"><h3>automatisation-environnement</h3><div class="tags"><span class="tag">Bash</span><span class="tag">Debian</span></div>
       <p>Scripts d'automatisation d'un environnement de dev.</p>
       <button class="btn btn-outline btn-sm" data-project>En savoir plus</button></div>
+    <template class="readme"><p>Ce projet fournit un script de déploiement modulaire, robuste et <strong>entièrement non interactif</strong> permettant d'installer et de configurer automatiquement un environnement de développement complet sur une machine <strong>Debian vierge</strong>.Normalement, il est utilisable par tout étudiant de l'ETNA.</p>
+<h4>Fonctionnalités</h4>
+<p>Le script orchestre plusieurs sous-scripts pour automatiser les tâches suivantes :
+*   <strong>Mise à jour système</strong> : Actualisation automatique des dépôts et mise à niveau des paquets existants.
+*   <strong>Gestion intelligente des paquets</strong> : Vérification des paquets déjà installés pour ne télécharger que le strict nécessaire (<code>git</code>, <code>curl</code>, <code>wget</code>, <code>zsh</code>, <code>vim</code>).
+*   <strong>Configuration de Git</strong> : Paramétrage global automatique de l'identité utilisateur, de la branche par défaut et de l'éditeur.
+*   <strong>Sécurisation SSH</strong> : Vérification de l'accès auprès de GitLab ETNA, génération d'une paire de clés Ed25519 (sans passphrase) et configuration de l'agent SSH si nécessaire.
+*   <strong>Personnalisation de Vim</strong> : Configuration non interactive des options ergonomiques essentielles (<code>set number</code>, <code>set mouse=a</code>).
+*   <strong>Environnement Zsh (Oh My Zsh)</strong> : Installation automatisée sans interruption de session, ajout de plugins de productivité (<code>syntax-highlighting</code>, <code>autosuggestions</code>), configuration du thème graphique <code>bira</code> et injection d'alias personnalisés.</p>
+<hr />
+<h4>Architecture du Projet</h4>
+<pre><code class="language-text">.
+├── setup.sh                  # Script principal (Orchestrateur)
+├── README.md                 # Documentation du projet
+├── logs/                     # Traces d'exécution (généré automatiquement)
+│   ├── a_installer.txt       # Liste brute des paquets manquants
+│   ├── déja_installé.txt     # Liste brute des paquets déjà présents
+│   ├── installé.txt          # Liste brute des paquets installés par le script
+│   └── logs.txt              # Rapport complet et chronologique de la console (Nouveauté)
+└── sous_script/              # Scripts modulaires spécialisés
+    ├── git_config.sh
+    ├── installed.sh
+    ├── installer.sh
+    ├── oh_my_zsh.sh
+    ├── ssh.sh
+    ├── update.sh
+    └── vim.sh
+</code></pre>
+<hr />
+<h4>Utilisation</h4>
+<h5>Prérequis</h5>
+<p>Le script doit impérativement être exécuté avec les privilèges d'administrateur (<strong><code>sudo</code></strong>) afin de pouvoir installer les paquets système et modifier les configurations des espaces utilisateurs.</p>
+<h5>Exécution</h5>
+<p>Pour lancer l'installation complète, exécutez la commande suivante à la racine du projet :</p>
+<pre><code class="language-bash">sudo ./setup.sh
+</code></pre>
+<hr />
+<h4>Propriétés Techniques Clés</h4>
+<ul>
+<li><strong>Idempotence</strong> : Le script peut être exécuté plusieurs fois d'affilée sans aucune erreur. Les fichiers de configuration (<code>.vimrc</code>, <code>.zshrc</code>) et les configurations Git ou SSH sont protégés contre la duplication de lignes et l'écrasement de données.</li>
+<li><strong>Zéro Interaction</strong> : Conçu pour les déploiements automatisés. Les commandes interactives par défaut (<code>apt</code>, <code>ssh-keygen</code>, Oh My Zsh) ont été configurées avec des drapeaux spécifiques (<code>--unattended</code>, <code>-y</code>, <code>-N ""</code>) pour interdire tout blocage humain.</li>
+<li><strong>Journalisation centralisée (<code>tee -a</code>)</strong> : Toutes les étapes du déploiement sont affichées en temps réel à l'écran et simultanément sauvegardées de manière chronologique dans le fichier <strong><code>logs/logs.txt</code></strong> pour faciliter le débogage post-installation.</li>
+<li><strong>Sécurité des flux (<code>pipefail</code>)</strong> : Le script utilise l'option <code>set -o pipefail</code>. Cela garantit que si un sous-script échoue au milieu d'un tube de commande (<code>| tee</code>), l'erreur n'est pas masquée et le script principal interrompt immédiatement son exécution pour éviter un déploiement corrompu.</li>
+<li><strong>Gestion fine des droits</strong> : Bien que lancé en <code>root</code>, le script identifie l'utilisateur initial à l'origine du <code>sudo</code> via la variable <code>$SUDO_USER</code> pour s'assurer que les fichiers de configuration de l'espace utilisateur conservent les bonnes permissions d'accès.</li>
+</ul></template>
     </article>
-    <article class="card project" data-icon="💻" data-url="https://github.com/auroreskowronski-rgb/Bash" data-details="Exercices Bash réalisés pendant la formation ETNA.">
-      <div class="thumb">💻</div>
+    <article class="card project" data-url="https://github.com/auroreskowronski-rgb/Bash" data-details="Exercices Bash réalisés pendant la formation ETNA.">
+      <div class="thumb mono">Bash</div>
       <div class="body"><h3>Bash</h3><div class="tags"><span class="tag">Bash</span><span class="tag">ETNA</span></div>
       <p>Mes exercices Bash de la formation.</p>
       <button class="btn btn-outline btn-sm" data-project>En savoir plus</button></div>
+    <template class="readme"><p>Exercices de scripting Bash réalisés dans le cadre de ma formation à l'<strong>ETNA</strong>. Chaque exercice est un script <code>script.sh</code> dans son dossier.</p>
+<h4>Contenu</h4>
+<table>
+<thead>
+<tr>
+<th>Dossier</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Module_ISR/Sequence01</code></td>
+<td>Séquence 1 : 14 exercices</td>
+</tr>
+<tr>
+<td><code>Module_ISR/Sequence02</code></td>
+<td>Séquence 2 : 5 exercices</td>
+</tr>
+<tr>
+<td><code>Module_ISR/Sequence03</code></td>
+<td>Séquence 3 : 6 exercices</td>
+</tr>
+<tr>
+<td><code>Module_ISR/Sequence4</code></td>
+<td>Séquence 4 : 9 exercices</td>
+</tr>
+<tr>
+<td><code>Piscine_semaine1/jour_6/Projet_1</code></td>
+<td>Première version d'un script d'automatisation d'environnement (piscine)</td>
+</tr>
+</tbody>
+</table>
+<h4>Lancer un exercice</h4>
+<pre><code class="language-bash">chmod +x Module_ISR/Sequence01/Sequence01/exercice_001/script.sh
+./Module_ISR/Sequence01/Sequence01/exercice_001/script.sh
+</code></pre>
+<blockquote>
+<p>La version aboutie du script d'automatisation est dans son propre dépôt : <a target="_blank" rel="noopener" href="https://github.com/auroreskowronski-rgb/automatisation-environnement">automatisation-environnement</a>.</p>
+</blockquote></template>
     </article>
-    <article class="card project" data-icon="🐍" data-url="https://github.com/auroreskowronski-rgb/Python" data-details="Exercices Python réalisés pendant la formation ETNA.">
-      <div class="thumb">🐍</div>
+    <article class="card project" data-url="https://github.com/auroreskowronski-rgb/Python" data-details="Exercices Python réalisés pendant la formation ETNA.">
+      <div class="thumb mono">Python</div>
       <div class="body"><h3>Python</h3><div class="tags"><span class="tag">Python</span><span class="tag">ETNA</span></div>
       <p>Mes exercices Python de la formation.</p>
       <button class="btn btn-outline btn-sm" data-project>En savoir plus</button></div>
+    <template class="readme"><p>Exercices d'apprentissage réalisés dans le cadre de ma formation à l'<strong>ETNA</strong>. Chaque exercice est dans son propre dossier avec son script Python.</p>
+<h4>Contenu</h4>
+<table>
+<thead>
+<tr>
+<th>Semaine</th>
+<th>Jour</th>
+<th>Thèmes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2</td>
+<td>1</td>
+<td>Bases : variables, types, conversions, opérations, formatage de chaînes</td>
+</tr>
+<tr>
+<td>2</td>
+<td>2</td>
+<td>Conditions et boucles : tests, tables de multiplication, nombres premiers, factorielle</td>
+</tr>
+<tr>
+<td>2</td>
+<td>3</td>
+<td>Fonctions, récursivité (factorielle, Fibonacci), listes et chaînes</td>
+</tr>
+<tr>
+<td>2</td>
+<td>4</td>
+<td>Listes, tuples, compréhensions de listes</td>
+</tr>
+<tr>
+<td>2</td>
+<td>5</td>
+<td>Dictionnaires et ensembles</td>
+</tr>
+<tr>
+<td>2</td>
+<td>6</td>
+<td>Fonctions avancées : lambda, <code>map</code>/<code>filter</code>/<code>reduce</code>, closures, décorateurs, <code>*args</code>/<code>**kwargs</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>1</td>
+<td>Manipulation de collections, lecture/écriture de fichiers, gestion des erreurs</td>
+</tr>
+<tr>
+<td>3</td>
+<td>2</td>
+<td>Mini-projet de caisse : panier, ticket, remises, TVA, stock, reçus JSON</td>
+</tr>
+<tr>
+<td>3</td>
+<td>3</td>
+<td>Programmation orientée objet : classes, héritage, inventaire, combats (mini-RPG)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>4</td>
+<td>POO avancée, <code>property</code>, sauvegarde et import/export JSON et CSV</td>
+</tr>
+</tbody>
+</table>
+<h4>Structure</h4>
+<pre><code>semaine 2 python/jour_N/NN-nom_de_l_exercice/
+semaine 3 python/jour_N/NN-nom_de_l_exercice/
+</code></pre>
+<h4>Lancer un exercice</h4>
+<pre><code class="language-bash">python3 &quot;semaine 2 python/jour_3/01-fonction_simple/&lt;script&gt;.py&quot;
+</code></pre>
+<blockquote>
+<p>Mes projets personnels sont dans des dépôts dédiés : <a target="_blank" rel="noopener" href="https://github.com/auroreskowronski-rgb/breakout-pygame">breakout-pygame</a> et <a target="_blank" rel="noopener" href="https://github.com/auroreskowronski-rgb/quizify">quizify</a>.</p>
+</blockquote></template>
     </article>
   </div>
 </div></section>
@@ -71,14 +418,15 @@
   <h2>En images</h2>
   <div class="carousel" style="margin-top:32px">
     <div class="track">
-      <div class="slide"><span class="big">❓</span><h3>Quizify</h3><p>Capture d'écran à ajouter</p></div>
-      <div class="slide"><span class="big">🎮</span><h3>Breakout</h3><p>Capture d'écran à ajouter</p></div>
-      <div class="slide"><span class="big">🗳️</span><h3>Compose ton vote</h3><p>Capture d'écran à ajouter</p></div>
+      <div class="slide"><img src="ressource/screen/Compose%20ton%20vote/2026-11-30_15-52.png" alt="Capture d'écran de Compose ton vote"><h3>Compose ton vote</h3></div>
+      <div class="slide"><img src="ressource/screen/Quizify/2026-11-30_15-51.png" alt="Capture d'écran de Quizify"><h3>Quizify</h3></div>
+      <div class="slide"><img src="ressource/screen/Brick_breaker/2026-11-30_15-49.png" alt="Capture d'écran de Breakout"><h3>Breakout</h3></div>
+      <div class="slide"><img src="ressource/screen/Automatisation_environnement/2026-11-30_15-48.png" alt="Capture d'écran de Automatisation environnement"><h3>Automatisation environnement</h3></div>
     </div>
     <button class="car-btn prev" aria-label="Précédent">‹</button>
     <button class="car-btn next" aria-label="Suivant">›</button>
   </div>
-  <div class="dots"><button class="dot on" aria-label="Image 1"></button><button class="dot" aria-label="Image 2"></button><button class="dot" aria-label="Image 3"></button></div>
+  <div class="dots"><button class="dot on" aria-label="Image 1"></button><button class="dot" aria-label="Image 2"></button><button class="dot" aria-label="Image 3"></button><button class="dot" aria-label="Image 4"></button></div>
 </div></section>
 
 </main>
@@ -87,6 +435,7 @@
   <button class="icon-btn close" aria-label="Fermer">✕</button>
   <div class="thumb"></div>
   <div class="body"><h3></h3><div class="tags" style="margin-bottom:12px"></div><p class="details muted"></p>
+  <div class="readme-box"></div>
   <a class="btn btn-primary" style="margin-top:20px" href="#" target="_blank" rel="noopener">Voir sur GitHub</a></div>
 </div></div>
 
