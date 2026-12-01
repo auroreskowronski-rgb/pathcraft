@@ -23,14 +23,21 @@ const overlay = document.querySelector('.overlay');
 if (overlay) {
   document.querySelectorAll('[data-project]').forEach(btn => btn.addEventListener('click', () => {
     const c = btn.closest('.project');
-    overlay.querySelector('.thumb').textContent = c.dataset.icon;
+    const th = overlay.querySelector('.thumb');
+    th.textContent = c.querySelector('.thumb').textContent;
+    th.classList.toggle('mono', c.querySelector('.thumb').classList.contains('mono'));
+    if (c.dataset.img) th.innerHTML = `<img src="${c.dataset.img}" alt="">`;
     overlay.querySelector('h3').textContent = c.querySelector('h3').textContent;
     overlay.querySelector('.tags').innerHTML = c.querySelector('.tags').innerHTML;
     overlay.querySelector('.details').textContent = c.dataset.details;
+    const tpl = c.querySelector('template.readme');
+    overlay.querySelector('.readme-box').innerHTML = tpl ? tpl.innerHTML : '';
+    overlay.querySelector('.modal').scrollTop = 0;
     overlay.querySelector('a.btn').href = c.dataset.url;
     overlay.classList.add('open');
+    document.body.classList.add('modal-open');
   }));
-  const close = () => overlay.classList.remove('open');
+  const close = () => { overlay.classList.remove('open'); document.body.classList.remove('modal-open'); };
   overlay.querySelector('.close').onclick = close;
   overlay.addEventListener('click', e => { if (e.target === overlay) close(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
